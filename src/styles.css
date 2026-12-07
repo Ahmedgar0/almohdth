@@ -211,7 +211,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 .c-nav a { padding: 8px 14px; border-radius: 999px; text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: 0.95rem; }
 .c-nav a:hover { background: var(--paper); }
 .c-nav a.on { background: var(--brand-wash); color: var(--act); font-weight: 600; }
-@media (max-width: 560px) { .logo { height: 40px; } .c-nav a { padding: 7px 10px; font-size: 0.9rem; } .c-hero-in { padding: 28px 20px 84px; } .c-hero .meta { display: none; } }
+@media (max-width: 560px) { .logo { height: 40px; } .c-nav a { padding: 7px 10px; font-size: 0.9rem; } .c-hero-in { padding: 28px 20px 84px; } }
 
 .c-hero { background-color: var(--brand-deep); background-image: var(--pattern); color: #fff; }
 .c-hero-in { max-width: 1080px; margin: 0 auto; padding: 44px 20px 92px; }

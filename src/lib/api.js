@@ -67,7 +67,13 @@ export const DEFAULT_SETTINGS = {
   ship_redbox: 11.35,
   ship_smsa: 26,
   payment_hours: 24,
+  service_starts_at: null,
+  service_ends_at: null,
+  delivery_from: null,
+  delivery_to: null,
+  message_templates: {},
   policies: [
+    'إرسال الطلب يُعد اعتماداً له، ونبدأ تجهيزه فور استلامه.',
     'رسوم الخدمة منفصلة عن قيمة الكتب وتكلفة الشحن، وتُضاف إليهما في رابط الدفع.',
     'نتواصل معك عبر واتساب على الرقم المسجّل لإبلاغك بأسعار الكتب والمبلغ الكامل وإرسال رابط الدفع.',
     'لا نشتري أي كتاب قبل إتمام الدفع، ومدة صلاحية رابط الدفع 24 ساعة.',
@@ -87,14 +93,32 @@ function authError(e) {
 
 /* ============================== Supabase ============================== */
 
-let sb = null
-if (!IS_DEMO) sb = createClient(URL_, KEY)
+// جلسة الإدارة وجلسة المعرض منفصلتان: لكل واجهة عميل اتصال بمفتاح تخزين مختلف،
+// فيمكن فتح الواجهتين في المتصفح نفسه بحسابين مختلفين دون أن تؤثر إحداهما على الأخرى
+const clients = {}
+function clientFor(mode) {
+  if (IS_DEMO) return null
+  const key = mode === 'fair' ? 'fair' : mode === 'admin' ? 'admin' : 'public'
+  if (!clients[key]) {
+    clients[key] = createClient(URL_, KEY, {
+      auth: key === 'public' ? { persistSession: false, autoRefreshToken: false } : { storageKey: `almohdth-${key}-auth` },
+    })
+  }
+  return clients[key]
+}
+let sb = clientFor('public')
+export function setStaffMode(mode) {
+  if (!IS_DEMO) sb = clientFor(mode)
+  demoMode = mode
+}
+let demoMode = 'public'
 const BUCKET = 'book-images'
 export const imageUrl = (path) => {
   if (!path) return null
   if (IS_DEMO || path.startsWith('data:')) return path
   return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
 }
+export const thumbUrl = (item) => imageUrl(item?.thumb_path || item?.image_path)
 const must = ({ data, error }) => {
   if (error) throw new Error(error.message || 'تعذّر الحفظ')
   return data
@@ -147,11 +171,30 @@ const supa = {
   async listPublishers() {
     return must(await sb.from('publishers').select('*').order('name'))
   },
-  async uploadImage(blob) {
-    const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.jpg`
-    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' })
-    if (error) throw new Error('تعذّر رفع الصورة، حاول مرة أخرى أو احذفها وأرسل الطلب بدونها')
-    return path
+  // ترفع الصورة الكاملة والمصغّرة معاً، مع تخزين طويل في المتصفح لتقليل استهلاك النقل
+  async uploadImage({ blob, thumb }) {
+    const base = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}`
+    const opts = { contentType: 'image/jpeg', cacheControl: '31536000' }
+    const a = await sb.storage.from(BUCKET).upload(`${base}.jpg`, blob, opts)
+    if (a.error) throw new Error('تعذّر رفع الصورة، حاول مرة أخرى أو احذفها وأرسل الطلب بدونها')
+    const b = thumb ? await sb.storage.from(BUCKET).upload(`${base}_t.jpg`, thumb, opts) : { error: true }
+    return { image_path: `${base}.jpg`, thumb_path: b.error ? null : `${base}_t.jpg` }
+  },
+  // حذف صور الطلبات المشحونة أو الملغاة منذ أكثر من days يوماً
+  async cleanupImages(days = 14) {
+    const cutoff = new Date(Date.now() - days * 86400e3).toISOString()
+    const orders = must(
+      await sb.from('orders').select('id, status, shipped_at, updated_at, items:order_items(id, image_path, thumb_path)').in('status', ['shipped', 'cancelled']).lt('updated_at', cutoff),
+    )
+    const items = orders.flatMap((o) => o.items).filter((i) => i.image_path || i.thumb_path)
+    if (!items.length) return 0
+    const paths = items.flatMap((i) => [i.image_path, i.thumb_path]).filter(Boolean)
+    for (let k = 0; k < paths.length; k += 100) {
+      const { error } = await sb.storage.from(BUCKET).remove(paths.slice(k, k + 100))
+      if (error) throw new Error('تعذّر حذف الصور')
+    }
+    await this.updateItems(items.map((i) => ({ id: i.id, patch: { image_path: null, thumb_path: null } })))
+    return items.length
   },
   async submitOrder(payload) {
     return must(await sb.rpc('submit_order', { p: payload }))
@@ -232,7 +275,7 @@ const supa = {
 /* ============================== Demo ============================== */
 // وضع العرض التجريبي: يحاكي منطق الخادم داخل المتصفح
 
-const LS = 'fair-orders-demo-v4'
+const LS = 'fair-orders-demo-v5'
 const mem = { state: null, session: null, authCbs: new Set() }
 const listeners = new Set()
 
@@ -284,7 +327,7 @@ function seed() {
       shipped_at: null, tracking_number: x.tracking || null, admin_notes: null,
       items: items.map(([t, a, p, q, st, price, alt, note]) => ({
         id: uid(), title: t, author: a, publisher_id: pubs[p].id, publisher_name: pubs[p].name, quantity: q,
-        accept_alternative: !!alt, unit_price: price ?? null, status: st, image_path: null, fair_note: note || null, created_at: created,
+        accept_alternative: !!alt, unit_price: price ?? null, status: st, image_path: null, thumb_path: null, booth: pubs[p].booth, fair_note: note || null, created_at: created,
       })),
       events: [{ id: uid(), created_at: created, actor: 'العميل', message: 'أرسل العميل الطلب' }],
     }
@@ -360,21 +403,25 @@ function persist() {
   }
   listeners.forEach((f) => f())
 }
+// جلسة منفصلة لكل واجهة (الإدارة والمعرض)
+mem.sessions = {}
 function readSession() {
-  if (mem.session) return mem.session
+  const k = demoMode
+  if (mem.sessions[k]) return mem.sessions[k]
   try {
-    const e = sessionStorage.getItem('demo-session')
-    if (e) mem.session = { user: { email: e } }
+    const e = sessionStorage.getItem(`demo-session-${k}`)
+    if (e) mem.sessions[k] = { user: { email: e } }
   } catch {
     /* */
   }
-  return mem.session
+  return mem.sessions[k] || null
 }
 function setSession(s) {
-  mem.session = s
+  const k = demoMode
+  mem.sessions[k] = s
   try {
-    if (s) sessionStorage.setItem('demo-session', s.user.email)
-    else sessionStorage.removeItem('demo-session')
+    if (s) sessionStorage.setItem(`demo-session-${k}`, s.user.email)
+    else sessionStorage.removeItem(`demo-session-${k}`)
   } catch {
     /* */
   }
@@ -458,14 +505,28 @@ const demo = {
   async listPublishers() {
     return clone(load().publishers).sort((a, b) => a.name.localeCompare(b.name, 'ar'))
   },
-  async uploadImage(blob) {
+  async uploadImage({ blob, thumb }) {
     const small = await compressImage(new File([blob], 'x.jpg', { type: 'image/jpeg' }), 500, 0.7)
-    return blobToDataUrl(small)
+    return { image_path: await blobToDataUrl(small), thumb_path: thumb ? await blobToDataUrl(thumb) : null }
+  },
+  async cleanupImages(days = 14) {
+    const cutoff = Date.now() - days * 86400e3
+    let n = 0
+    for (const o of load().orders) {
+      if (!['shipped', 'cancelled'].includes(o.status)) continue
+      if (new Date(o.shipped_at || o.created_at).getTime() > cutoff) continue
+      for (const i of o.items) if (i.image_path || i.thumb_path) { i.image_path = null; i.thumb_path = null; n++ }
+    }
+    persist()
+    return n
   },
   async submitOrder(p) {
     await wait(450)
     const s = load()
     if (!s.settings.accepting_orders) throw new Error('استقبال الطلبات متوقف حالياً')
+    const st = s.settings
+    if (st.service_starts_at && Date.now() < new Date(st.service_starts_at).getTime()) throw new Error('لم تبدأ الخدمة بعد')
+    if (st.service_ends_at && Date.now() > new Date(st.service_ends_at).getTime()) throw new Error('انتهت فترة استقبال الطلبات')
     const intl = p.country !== 'SA'
     const carrier = intl ? 'dhl' : p.shipping_carrier
     if (!intl && !['redbox', 'smsa'].includes(carrier)) throw new Error('اختر شركة الشحن')
@@ -480,12 +541,15 @@ const demo = {
       status: 'new', fee_mode: s.settings.fee_mode, fee_fixed: s.settings.fee_fixed, fee_per_book: s.settings.fee_per_book,
       fee_percent: s.settings.fee_percent, fee_min: s.settings.fee_min,
       payment_link: null, quote_sent_at: null, paid_at: null, shipped_at: null, tracking_number: null, admin_notes: null,
-      items: p.items.map((i) => ({
-        id: uid(), title: i.title, author: i.author || null, publisher_id: i.publisher_id || null,
-        publisher_name: i.publisher_id ? s.publishers.find((x) => x.id === i.publisher_id)?.name || i.publisher_name : i.publisher_name,
-        quantity: i.quantity, accept_alternative: i.accept_alternative, unit_price: null, status: 'pending',
-        image_path: i.image_path || null, fair_note: null, created_at: created,
-      })),
+      items: p.items.map((i) => {
+        const pub = i.publisher_id ? s.publishers.find((x) => x.id === i.publisher_id) : null
+        return {
+          id: uid(), title: i.title, author: i.author || null, publisher_id: pub?.id || null,
+          publisher_name: pub?.name || i.publisher_name, booth: (i.booth || pub?.booth || '').toUpperCase() || null,
+          quantity: i.quantity, accept_alternative: i.accept_alternative, unit_price: null, status: 'pending',
+          image_path: i.image_path || null, thumb_path: i.thumb_path || null, fair_note: null, created_at: created,
+        }
+      }),
       events: [{ id: uid(), created_at: created, actor: 'العميل', message: 'أرسل العميل الطلب' }],
     }
     s.orders.unshift(o)

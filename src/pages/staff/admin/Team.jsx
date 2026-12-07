@@ -64,7 +64,7 @@ export default function Team({ me }) {
             <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>إضافة</button>
           </form>
           <div className="notice info small" style={{ marginTop: 16 }}>
-            <span>رابط الإدارة: <b className="ltr">/#admin</b>، ورابط المعرض: <b className="ltr">/#fair</b> بعد عنوان الموقع.</span>
+            <span>كل واجهة مستقلة بحساباتها. رابط الإدارة: <b className="ltr">{location.origin}/admin</b>، ورابط المعرض: <b className="ltr">{location.origin}/fair</b></span>
           </div>
         </section>
         <section className="panel">

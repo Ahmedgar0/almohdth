@@ -1,7 +1,7 @@
 // مراحل الطلب: تسمية للإدارة، وتسمية مبسّطة للعميل
 export const ORDER_STATUS = {
-  new: { label: 'بانتظار التسعير', customer: 'نسعّر كتبك من المعرض', tone: 'info' },
-  priced: { label: 'جاهز لإبلاغ العميل', customer: 'نسعّر كتبك من المعرض', tone: 'act' },
+  new: { label: 'بانتظار التسعير', customer: 'فريقنا يجهّز طلبك', tone: 'info' },
+  priced: { label: 'جاهز لإبلاغ العميل', customer: 'فريقنا يجهّز طلبك', tone: 'act' },
   awaiting_payment: { label: 'بانتظار الدفع', customer: 'السعر جاهز، بانتظار الدفع', tone: 'warn' },
   paid: { label: 'مدفوع، قيد الشراء', customer: 'تم الدفع، نشتري كتبك', tone: 'good' },
   purchased: { label: 'تم الشراء، قيد التغليف', customer: 'اشترينا كتبك ونجهّزها', tone: 'good' },
@@ -23,7 +23,7 @@ export const ITEM_STATUS = {
 export const CARRIERS = {
   redbox: { name: 'ريدبوكس', desc: 'استلام من أقرب خزانة ذكية', domestic: true },
   smsa: { name: 'سمسا', desc: 'توصيل إلى باب المنزل', domestic: true },
-  dhl: { name: 'DHL', desc: 'شحن دولي، تُحدد تكلفته بعد التسعير', domestic: false },
+  dhl: { name: 'DHL', desc: 'شحن دولي، تُحدد تكلفته بعد تجهيز الطلب', domestic: false },
 }
 
 export const FEE_MODES = {
@@ -75,3 +75,29 @@ export const normTitle = (s) =>
     .toLowerCase()
 
 export const copies = (n) => `${num(n)} ${Number(n) === 1 ? 'نسخة' : 'نسخ'}`
+
+// تواريخ الخدمة والتوصيل بصيغة مقروءة
+export function fmtDate(d, withTime = false) {
+  if (!d) return ''
+  try {
+    const opts = { day: 'numeric', month: 'long', calendar: 'gregory', numberingSystem: 'latn' }
+    if (withTime) Object.assign(opts, { hour: 'numeric', minute: '2-digit' })
+    return new Date(d.length === 10 ? `${d}T12:00:00` : d).toLocaleString('ar-SA', opts)
+  } catch {
+    return d
+  }
+}
+
+export function deliveryText(s) {
+  if (s.delivery_from && s.delivery_to) return `بين ${fmtDate(s.delivery_from)} و${fmtDate(s.delivery_to)}`
+  if (s.delivery_from) return `ابتداءً من ${fmtDate(s.delivery_from)}`
+  if (s.delivery_to) return `قبل ${fmtDate(s.delivery_to)}`
+  return ''
+}
+
+// حالة فترة الخدمة الآن: before | open | after
+export function serviceState(s, now = Date.now()) {
+  if (s.service_starts_at && now < new Date(s.service_starts_at).getTime()) return 'before'
+  if (s.service_ends_at && now > new Date(s.service_ends_at).getTime()) return 'after'
+  return 'open'
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, imageUrl } from '../../../lib/api'
+import { api, imageUrl, thumbUrl } from '../../../lib/api'
 import { orderTotals, feeDescription } from '../../../lib/fees'
 import { ORDER_STATUS, sar, num, dateTime, ago, hoursSince, CARRIERS, copies } from '../../../lib/format'
 import { countryName } from '../../../lib/countries'
@@ -26,7 +26,7 @@ export default function OrderDrawer({ o, settings, publishers, reload, onClose }
   const ship = f.shipping_cost === '' ? null : Number(f.shipping_cost)
   const draft = { ...o, shipping_cost: ship, payment_link: f.payment_link.trim(), tracking_number: f.tracking_number.trim() }
   const t = orderTotals(draft)
-  const booth = (i) => publishers.find((p) => p.id === i.publisher_id || p.name === i.publisher_name)?.booth
+  const booth = (i) => i.booth || publishers.find((p) => p.id === i.publisher_id || p.name === i.publisher_name)?.booth
   const editablePrices = ['new', 'priced'].includes(o.status)
   const canDecline = ['priced', 'awaiting_payment'].includes(o.status)
 
@@ -271,6 +271,7 @@ function ItemRow({ i, booth, editable, canDecline, onImg, onSave }) {
   const [price, setPrice] = useState(i.unit_price ?? '')
   useEffect(() => setPrice(i.unit_price ?? ''), [i.unit_price])
   const img = imageUrl(i.image_path)
+  const thumb = thumbUrl(i)
   function commit() {
     const raw = String(price).trim()
     if (raw === '' || Number(raw) === Number(i.unit_price)) return
@@ -280,7 +281,7 @@ function ItemRow({ i, booth, editable, canDecline, onImg, onSave }) {
   }
   return (
     <tr>
-      <td style={{ width: 52 }}>{img && <img className="thumb" src={img} alt="صورة الكتاب" onClick={() => onImg(img)} />}</td>
+      <td style={{ width: 52 }}>{img && <img className="thumb" src={thumb} alt="صورة الكتاب" loading="lazy" onClick={() => onImg(img)} />}</td>
       <td>
         <div className="strong">{i.title}</div>
         <div className="muted tiny">{[i.author, i.publisher_name].filter(Boolean).join('، ')} {booth && <span className="booth">{booth}</span>}</div>

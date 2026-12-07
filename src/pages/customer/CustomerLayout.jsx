@@ -1,10 +1,11 @@
 import { setCustomer } from '../../lib/api'
+import { fmtDate, deliveryText, serviceState } from '../../lib/format'
 import logo from '../../assets/logo.png'
 
 const HERO = {
   order: {
     title: 'كتابك من المعرض، يصلك إلى بابك',
-    text: 'اكتب الكتب التي تريدها ودار النشر لكل كتاب. فريقنا في المعرض يسعّرها لك، وتصلك الأسعار والمبلغ الكامل على واتساب، وبعد الدفع نشتريها ونشحنها إليك.',
+    text: 'اكتب الكتب التي تريدها ودار النشر لكل كتاب. فريقنا يجهّز طلبك، وتصلك الأسعار والمبلغ الكامل على واتساب، وبعد الدفع نشحنه إليك.',
   },
   orders: {
     title: 'طلباتي',
@@ -30,7 +31,13 @@ export default function CustomerLayout({ route, settings, customer, children }) 
         <div className="c-hero-in">
           <h1>{h.title}</h1>
           <p>{h.text}</p>
-          {route === 'order' && <span className="meta">خدمة {settings.store_name} في {settings.event_name}</span>}
+          {route === 'order' && (
+            <div className="row" style={{ marginTop: 18, gap: 8 }}>
+              <span className="meta" style={{ marginTop: 0 }}>خدمة {settings.store_name} في {settings.event_name}</span>
+              {settings.service_ends_at && serviceState(settings) === 'open' && <span className="meta" style={{ marginTop: 0 }}>آخر موعد للطلب {fmtDate(settings.service_ends_at, true)}</span>}
+              {deliveryText(settings) && <span className="meta" style={{ marginTop: 0 }}>تصل الطلبات {deliveryText(settings)}</span>}
+            </div>
+          )}
         </div>
       </section>
       <main className="c-main">{children}</main>

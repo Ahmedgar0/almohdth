@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { api, imageUrl } from '../../../lib/api'
+import { api, imageUrl, thumbUrl } from '../../../lib/api'
 import { normTitle, num, sar, CARRIERS, ago, copies } from '../../../lib/format'
 import { Icon, ImageModal, Loading, Confirm, useToast, Spinner, PasswordDialog } from '../../../components/ui'
 import logo from '../../../assets/logo.png'
@@ -21,17 +21,19 @@ function group(board, publishersById, orderOk, itemOpen, itemDone) {
       if (!open && !done) continue
       const pub = publishersById.get(i.publisher_id)
       const pk = pub ? pub.id : `n:${normTitle(i.publisher_name)}`
-      if (!pubs.has(pk)) pubs.set(pk, { key: pk, name: pub?.name || i.publisher_name, booth: pub?.booth || '', rows: new Map() })
+      if (!pubs.has(pk)) pubs.set(pk, { key: pk, name: pub?.name || i.publisher_name, booth: '', rows: new Map() })
       const g = pubs.get(pk)
+      // رقم الجناح: ما كتبه العميل، وإلا رقم الدار المسجّل
+      if (!g.booth) g.booth = i.booth || pub?.booth || ''
       const tk = normTitle(i.title) + '|' + (open ? 'open' : `${i.status}:${i.unit_price ?? ''}`)
-      if (!g.rows.has(tk)) g.rows.set(tk, { key: tk, title: i.title, authors: new Set(), items: [], orders: new Set(), qty: 0, alt: 0, image: null, open, note: i.fair_note, price: i.unit_price, status: i.status })
+      if (!g.rows.has(tk)) g.rows.set(tk, { key: tk, title: i.title, authors: new Set(), items: [], orders: new Set(), qty: 0, alt: 0, image: null, full: null, open, note: i.fair_note, price: i.unit_price, status: i.status })
       const r = g.rows.get(tk)
       r.items.push(i)
       r.orders.add(o.order_no)
       r.qty += i.quantity
       if (i.author) r.authors.add(i.author)
       if (i.accept_alternative) r.alt++
-      if (!r.image && i.image_path) r.image = imageUrl(i.image_path)
+      if (!r.image && i.image_path) { r.image = thumbUrl(i); r.full = imageUrl(i.image_path) }
       if (i.fair_note) r.note = i.fair_note
     }
   }
@@ -40,7 +42,7 @@ function group(board, publishersById, orderOk, itemOpen, itemDone) {
     .sort((a, b) => (a.booth || 'ي').localeCompare(b.booth || 'ي') || a.name.localeCompare(b.name, 'ar'))
 }
 
-export default function FairApp({ session, settings, role }) {
+export default function FairApp({ settings }) {
   const [tab, setTab] = useState('price')
   const [board, setBoard] = useState(null)
   const [publishers, setPublishers] = useState([])
@@ -113,7 +115,6 @@ export default function FairApp({ session, settings, role }) {
             <div className="sub">{settings.event_name}</div>
           </div>
           <button className="btn btn-quiet btn-sm" onClick={reload} aria-label="تحديث"><Icon name="refresh" /></button>
-          {role === 'admin' && <a className="btn btn-quiet btn-sm" href="#admin">الإدارة</a>}
           <button className="btn btn-quiet btn-sm" onClick={() => setPwOpen(true)} aria-label="تغيير كلمة المرور"><Icon name="gear" /></button>
           <button className="btn btn-quiet btn-sm" onClick={() => api.signOut()} aria-label="خروج"><Icon name="logout" /></button>
         </div>
@@ -181,7 +182,7 @@ function Groups({ groups, empty, render }) {
 function RowHead({ r, onImg }) {
   return (
     <div className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-      {r.image && <img className="thumb" src={r.image} alt="صورة الغلاف من العميل" onClick={() => onImg(r.image)} />}
+      {r.image && <img className="thumb" src={r.image} alt="صورة الغلاف من العميل" loading="lazy" onClick={() => onImg(r.full || r.image)} />}
       <div className="grow">
         <div className="f-title">{r.title}<span className="qty-pill">{num(r.qty)}</span></div>
         <div className="f-meta">

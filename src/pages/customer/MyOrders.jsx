@@ -6,7 +6,7 @@ import { Badge, Loading } from '../../components/ui'
 import CustomerLogin from '../../components/CustomerLogin'
 
 const STEPS = [
-  [['new', 'priced'], 'فريقنا في المعرض يسعّر كتبك'],
+  [['new', 'priced'], 'فريقنا يجهّز طلبك'],
   [['awaiting_payment'], 'المبلغ جاهز، بانتظار الدفع'],
   [['paid'], 'نشتري كتبك من المعرض'],
   [['purchased', 'ready_to_ship'], 'نغلّف طلبك ونجهّزه للشحن'],
@@ -83,7 +83,7 @@ function OrderCard({ o }) {
                 <tr key={k}>
                   <td><div className="strong">{i.title}</div><div className="muted small">{i.publisher_name}</div></td>
                   <td>{i.quantity}</td>
-                  <td>{priced ? <Badge kind="item" status={i.status} /> : <span className="muted small">قيد التسعير</span>}</td>
+                  <td>{priced ? <Badge kind="item" status={i.status} /> : <span className="muted small">قيد التجهيز</span>}</td>
                   {t && <td className="end num">{['unavailable', 'declined'].includes(i.status) || i.unit_price == null ? '—' : sar(i.unit_price * i.quantity)}</td>}
                 </tr>
               ))}

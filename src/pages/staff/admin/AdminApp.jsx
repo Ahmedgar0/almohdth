@@ -70,7 +70,6 @@ export default function AdminApp({ session, settings, onSettingsSaved }) {
           ))}
         </nav>
         <div className="foot s-nav">
-          <a href="#fair"><Icon name="bag" /><span className="label-txt">واجهة المعرض</span></a>
           <button onClick={() => setPwOpen(true)}><Icon name="gear" /><span className="label-txt">كلمة المرور</span></button>
           <button onClick={() => api.signOut()}><Icon name="logout" /><span className="label-txt">خروج</span></button>
         </div>
@@ -81,7 +80,7 @@ export default function AdminApp({ session, settings, onSettingsSaved }) {
           <>
             {page === 'overview' && <Overview orders={orders} settings={settings} onOpen={setOpen} onShow={showOrders} />}
             {page === 'orders' && <OrdersPage orders={orders} filter={ordersFilter} setFilter={setOrdersFilter} onOpen={setOpen} />}
-            {page === 'publishers' && <Publishers publishers={publishers} reload={reload} />}
+            {page === 'publishers' && <Publishers publishers={publishers} orders={orders} reload={reload} />}
             {page === 'reports' && <Reports orders={orders} />}
             {page === 'team' && <Team me={session.user?.email} />}
             {page === 'settings' && <Settings settings={settings} onSaved={onSettingsSaved} />}

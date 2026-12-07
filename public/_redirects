@@ -1,0 +1,4 @@
+/admin /index.html 200
+/admin/* /index.html 200
+/fair /index.html 200
+/fair/* /index.html 200
