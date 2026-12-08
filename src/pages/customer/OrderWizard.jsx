@@ -6,6 +6,7 @@ import { compressImage } from '../../lib/image'
 import { CARRIERS, sar, num, serviceState, fmtDate, deliveryText } from '../../lib/format'
 import { Icon, Spinner, WaIcon } from '../../components/ui'
 import CustomerLogin from '../../components/CustomerLogin'
+import PublisherPicker from '../../components/PublisherPicker'
 
 const MAX_BOOKS = 30
 const DRAFT = 'fair-order-draft-v1'
@@ -215,9 +216,6 @@ function Wizard({ settings, customer }) {
                 <h2 style={{ fontSize: '1.2rem' }}>ما الكتب التي تريدها؟</h2>
                 <p className="muted" style={{ marginTop: 4 }}>اسم الكتاب ودار النشر يكفيان، ورقم الجناح إن عرفته يسرّع التجهيز. الصورة تساعد فريقنا على إيجاد الطبعة نفسها.</p>
               </div>
-              <datalist id="publishers-list">
-                {publishers.map((p) => <option key={p.id} value={p.name} />)}
-              </datalist>
               {books.map((b, idx) => (
                 <BookCard key={b.key} b={b} idx={idx} total={books.length} publishers={publishers} errors={errors}
                   onChange={(p) => setBook(b.key, p)} onRemove={() => setBooks((bs) => bs.filter((x) => x.key !== b.key))} onImage={(f) => pickImage(b.key, f)} />
@@ -430,13 +428,10 @@ function BookCard({ b, idx, total, publishers, errors, onChange, onRemove, onIma
         <Field label="اسم الكتاب" req error={et}>
           <input className={`input ${et ? 'invalid' : ''}`} value={b.title} maxLength={200} onChange={(e) => onChange({ title: e.target.value })} />
         </Field>
-        <Field label="دار النشر" req error={ep} hint="اكتب الاسم أو اختره من الاقتراحات">
-          <input className={`input ${ep ? 'invalid' : ''}`} list="publishers-list" value={b.publisher} maxLength={150}
-            onChange={(e) => {
-              const v = e.target.value
-              const p = publishers.find((x) => norm(x.name) === norm(v))
-              onChange(p && p.booth && !norm(b.booth) ? { publisher: v, booth: p.booth } : { publisher: v })
-            }} />
+        <Field label="دار النشر" req error={ep} hint="ابحث باسم الدار أو رقم جناحها، أو اكتبها إن لم تجدها">
+          <PublisherPicker value={b.publisher} publishers={publishers} invalid={!!ep}
+            onType={(v) => onChange({ publisher: v })}
+            onPick={(p) => onChange({ publisher: p.name, booth: p.booth || b.booth })} />
         </Field>
         <Field label="رقم الجناح" opt hint="إن كنت تعرفه، مثل B-14">
           <input className="input ltr-in" value={b.booth} maxLength={20} placeholder="B-14" onChange={(e) => onChange({ booth: e.target.value.toUpperCase() })} />

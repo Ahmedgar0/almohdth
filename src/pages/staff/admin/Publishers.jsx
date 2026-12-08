@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { api } from '../../../lib/api'
 import { Confirm, useToast } from '../../../components/ui'
+import { arKey, boothKey, boothQuery } from '../../../lib/search'
 
 export default function Publishers({ publishers, orders = [], reload }) {
   // دور كتبها العملاء ولم تُضف إلى القائمة بعد، مع رقم الجناح الأكثر تكراراً
@@ -23,6 +24,15 @@ export default function Publishers({ publishers, orders = [], reload }) {
   const [bulk, setBulk] = useState('')
   const [toast, show] = useToast()
   const [del, setDel] = useState(null)
+  const [q, setQ] = useState('')
+  const shown = useMemo(() => {
+    const t = q.trim()
+    if (!t) return publishers
+    const bq = boothQuery(t)
+    const k = arKey(t)
+    return publishers.filter((p) => (bq && boothKey(p.booth).startsWith(bq.letter + (bq.num ? '-' + bq.num : '')))
+      || arKey(p.name).includes(k))
+  }, [publishers, q])
 
   async function add(e) {
     e.preventDefault()
@@ -67,10 +77,12 @@ export default function Publishers({ publishers, orders = [], reload }) {
             <input className="input ltr-in" style={{ width: 100 }} placeholder="الجناح" value={np.booth} onChange={(e) => setNp({ ...np, booth: e.target.value })} />
             <button className="btn btn-primary">إضافة</button>
           </form>
+          <input className="input sm" style={{ marginBottom: 10 }} placeholder="بحث بالاسم أو الجناح" value={q} onChange={(e) => setQ(e.target.value)} />
           <table className="table">
             <thead><tr><th>الدار</th><th>الجناح</th><th></th></tr></thead>
-            <tbody>{publishers.map((p) => <PubRow key={p.id} p={p} reload={reload} onDelete={() => setDel(p)} />)}</tbody>
+            <tbody>{shown.slice(0, 200).map((p) => <PubRow key={p.id} p={p} reload={reload} onDelete={() => setDel(p)} />)}</tbody>
           </table>
+          {shown.length > 200 && <p className="muted small" style={{ marginTop: 8 }}>يظهر أول 200 من {shown.length}، استخدم البحث للوصول إلى البقية.</p>}
         </section>
         <div className="stack-lg">
         {suggested.length > 0 && (

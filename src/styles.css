@@ -415,3 +415,20 @@ textarea.input { min-height: 90px; resize: vertical; }
 .demo-bar { background: #fff4d9; color: #6f4c0d; border-bottom: 1px solid #efdca9; font-size: .84rem; padding: 7px 14px; text-align: center; }
 .demo-bar button, .demo-bar a { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font-size: inherit; padding: 0 4px; }
 .honey { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* اختيار دار النشر من دليل المعرض */
+.pub-picker { position: relative; }
+.pub-list {
+  position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: 30; margin: 0; padding: 4px; list-style: none;
+  max-height: 320px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r);
+  box-shadow: var(--shadow-2);
+}
+.pub-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.pub-list li.on { background: var(--brand-wash); }
+.pub-name { min-width: 0; line-height: 1.45; }
+.pub-name small { display: block; color: var(--muted); font-size: 0.78rem; }
+.pub-booth {
+  flex: none; direction: ltr; font-weight: 700; font-size: 0.85rem; color: var(--brand-deep);
+  padding: 3px 8px; border-radius: 6px; background: var(--brand-wash); font-variant-numeric: tabular-nums;
+}
+.pub-list li.on .pub-booth { background: var(--surface); }

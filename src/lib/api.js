@@ -1,3 +1,4 @@
+import { FAIR_PUBLISHERS } from '../data/fairPublishers'
 import { createClient } from '@supabase/supabase-js'
 import { compressImage, blobToDataUrl } from './image'
 import { ORDER_STATUS } from './format'
@@ -275,7 +276,7 @@ const supa = {
 /* ============================== Demo ============================== */
 // وضع العرض التجريبي: يحاكي منطق الخادم داخل المتصفح
 
-const LS = 'fair-orders-demo-v5'
+const LS = 'fair-orders-demo-v6'
 const mem = { state: null, session: null, authCbs: new Set() }
 const listeners = new Set()
 
@@ -288,14 +289,10 @@ const uid = () => {
 }
 
 function seed() {
-  const pubs = [
-    ['دار ابن الجوزي', 'B-14'],
-    ['دار التدمرية', 'C-07'],
-    ['دار الحضارة', 'A-22'],
-    ['دار طيبة', 'B-03'],
-    ['مكتبة الرشد', 'D-11'],
-    ['دار عالم الفوائد', 'A-09'],
-  ].map(([name, booth]) => ({ id: uid(), name, booth }))
+  // أول ست دور مرتبطة بالطلبات التجريبية، والبقية من دليل المعرض
+  const first = ['دار ابن الجوزي للنشر', 'دار الصميعي للنشر والتوزيع', 'دار الحضارة للنشر والتوزيع', 'دار طيبة الخضراء للنشر والتوزيع', 'مكتبة الرشد للنشر', 'دار المحدث للنشر والتوزيع']
+  const pubs = [...FAIR_PUBLISHERS].sort((a, b) => (first.indexOf(b[0]) >= 0) - (first.indexOf(a[0]) >= 0) || first.indexOf(a[0]) - first.indexOf(b[0]))
+    .map(([name, booth, country]) => ({ id: uid(), name, booth, country }))
   const staff = [
     { email: DEMO_EMAILS.admin, name: 'فريق الإدارة', role: 'admin', created_at: new Date().toISOString() },
     { email: DEMO_EMAILS.fair, name: 'سالم (المعرض)', role: 'fair', created_at: new Date().toISOString() },
