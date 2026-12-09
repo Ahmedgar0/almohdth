@@ -215,6 +215,16 @@ const supa = {
   async updateOrder(id, patch) {
     must(await sb.from('orders').update(patch).eq('id', id))
   },
+  // حذف طلبات نهائياً مع كتبها وسجلها وصورها
+  async deleteOrders(ids) {
+    if (!ids.length) return 0
+    const items = must(await sb.from('order_items').select('image_path, thumb_path').in('order_id', ids))
+    const paths = items.flatMap((i) => [i.image_path, i.thumb_path]).filter(Boolean)
+    for (let k = 0; k < paths.length; k += 100) await sb.storage.from(BUCKET).remove(paths.slice(k, k + 100))
+    const { data, error } = await sb.from('orders').delete().in('id', ids).select('id')
+    if (error) throw new Error('تعذّر حذف الطلبات')
+    return data.length
+  },
   async updateItems(updates) {
     const res = await Promise.all(updates.map(({ id, patch }) => sb.from('order_items').update(patch).eq('id', id)))
     const bad = res.find((r) => r.error)
@@ -559,6 +569,14 @@ const demo = {
     await wait()
     if (roleOf(me()) !== 'admin') throw new Error('غير مصرح')
     return clone(load().orders)
+  },
+  async deleteOrders(ids) {
+    if (roleOf(me()) !== 'admin') throw new Error('غير مصرح')
+    const s = load()
+    const before = s.orders.length
+    s.orders = s.orders.filter((o) => !ids.includes(o.id))
+    persist()
+    return before - s.orders.length
   },
   async updateOrder(id, patch) {
     const o = findOrder(id)

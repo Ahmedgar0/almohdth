@@ -79,7 +79,7 @@ export default function AdminApp({ session, settings, onSettingsSaved }) {
         {orders === null ? <Loading /> : (
           <>
             {page === 'overview' && <Overview orders={orders} settings={settings} onOpen={setOpen} onShow={showOrders} />}
-            {page === 'orders' && <OrdersPage orders={orders} filter={ordersFilter} setFilter={setOrdersFilter} onOpen={setOpen} />}
+            {page === 'orders' && <OrdersPage orders={orders} filter={ordersFilter} setFilter={setOrdersFilter} onOpen={setOpen} reload={reload} />}
             {page === 'publishers' && <Publishers publishers={publishers} orders={orders} reload={reload} />}
             {page === 'reports' && <Reports orders={orders} />}
             {page === 'team' && <Team me={session.user?.email} />}

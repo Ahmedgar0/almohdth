@@ -30,6 +30,16 @@ export default function OrderDrawer({ o, settings, publishers, reload, onClose }
   const editablePrices = ['new', 'priced'].includes(o.status)
   const canDecline = ['priced', 'awaiting_payment'].includes(o.status)
 
+  async function remove() {
+    try {
+      await api.deleteOrders([o.id])
+      onClose()
+      await reload()
+    } catch (e) {
+      show(e.message || 'تعذّر الحذف', true)
+    }
+  }
+
   async function save(patch, msg) {
     try {
       await api.updateOrder(o.id, patch)
@@ -244,6 +254,9 @@ export default function OrderDrawer({ o, settings, publishers, reload, onClose }
                   إلغاء الطلب
                 </button>
               )}
+              <button className="btn btn-danger" style={{ alignSelf: 'flex-start' }} onClick={() => setConfirm({ title: `حذف الطلب ${o.order_no} نهائياً؟`, body: 'يُحذف الطلب وكتبه وصوره وسجله من قاعدة البيانات، ولا يمكن استرجاعه. استخدم الإلغاء بدلاً منه إن كان الطلب حقيقياً.', confirmLabel: 'حذف نهائياً', danger: true, run: remove })}>
+                حذف الطلب نهائياً
+              </button>
             </div>
           </details>
         </div>
