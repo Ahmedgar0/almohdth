@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, imageUrl, thumbUrl } from '../../../lib/api'
 import { orderTotals, feeDescription } from '../../../lib/fees'
-import { ORDER_STATUS, sar, num, dateTime, ago, hoursSince, CARRIERS, copies } from '../../../lib/format'
+import { ORDER_STATUS, sar, num, dateTime, ago, hoursSince, CARRIERS, copies, shipText } from '../../../lib/format'
 import { countryName } from '../../../lib/countries'
 import { Badge, Icon, WaIcon, ImageModal, Confirm, useToast } from '../../../components/ui'
 import { waLink, quoteMessage, reminderMessage, unavailableMessage, paidMessage, shippedMessage, addressText, allUnavailable } from '../../../lib/workflow'
@@ -208,7 +208,7 @@ export default function OrderDrawer({ o, settings, publishers, reload, onClose }
             <div className="sum" style={{ maxWidth: 340, marginInlineStart: 'auto', marginTop: 14 }}>
               <div><span>قيمة الكتب</span><span className="num">{sar(t.books)}</span></div>
               <div title={feeDescription(o, 0)}><span>رسوم الخدمة</span><span className="num">{sar(t.fee)}</span></div>
-              <div><span>الشحن ({CARRIERS[o.shipping_carrier]?.name})</span><span className="num">{t.shippingKnown ? sar(t.shipping) : '—'}</span></div>
+              <div><span>الشحن ({CARRIERS[o.shipping_carrier]?.name})</span><span className="num">{t.shippingKnown ? shipText(t.shipping) : '—'}</span></div>
               <div className="total"><span>المبلغ الكامل</span><span className="num">{sar(t.total)}</span></div>
             </div>
           </section>

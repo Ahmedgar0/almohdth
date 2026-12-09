@@ -3,7 +3,7 @@ import { api, setCustomer, getLastAddress, saveLastAddress } from '../../lib/api
 import { countryName, normalizeShortAddress, validShortAddress } from '../../lib/countries'
 import { feeDescription, feeKnownUpfront } from '../../lib/fees'
 import { compressImage } from '../../lib/image'
-import { CARRIERS, sar, num, serviceState, fmtDate, deliveryText } from '../../lib/format'
+import { CARRIERS, sar, num, serviceState, fmtDate, deliveryText, shipText } from '../../lib/format'
 import { Icon, Spinner, WaIcon } from '../../components/ui'
 import CustomerLogin from '../../components/CustomerLogin'
 import PublisherPicker from '../../components/PublisherPicker'
@@ -291,7 +291,7 @@ function Wizard({ settings, customer }) {
                             <span className="strong">{CARRIERS[k].name}</span>
                             <span className="muted small" style={{ display: 'block' }}>{CARRIERS[k].desc}</span>
                           </span>
-                          <span className="price">{sar(k === 'redbox' ? settings.ship_redbox : settings.ship_smsa)}</span>
+                          <span className="price">{shipText(k === 'redbox' ? settings.ship_redbox : settings.ship_smsa)}</span>
                         </label>
                       ))}
                     </div>
@@ -336,7 +336,7 @@ function Wizard({ settings, customer }) {
                 <h3>الشحن إلى <button className="link small" onClick={() => go(2)}>تعديل</button></h3>
                 <p>{norm(c.first)} {norm(c.last)}، <span className="ltr">+{customer.dial} {customer.phone}</span></p>
                 <p className="muted">{isSA ? <span className="ltr">{normalizeShortAddress(c.short_address)}</span> : [c.address_line, c.city, countryName(c.country)].join('، ')}{c.address_notes ? `، ${c.address_notes}` : ''}</p>
-                <p className="muted">عبر {CARRIERS[carrier]?.name}{shipCost != null ? ` (${sar(shipCost)})` : '، التكلفة بعد تجهيز الطلب'}</p>
+                <p className="muted">عبر {CARRIERS[carrier]?.name}{shipCost != null ? ` (${shipText(shipCost)})` : '، التكلفة بعد تجهيز الطلب'}</p>
               </div>
 
               <div className="notice brand">
@@ -391,7 +391,7 @@ function Wizard({ settings, customer }) {
           <div className="line"><span>عدد النسخ</span><span className="num">{num(bookCount)}</span></div>
           <div className="line"><span>قيمة الكتب</span><span className="muted">بعد تجهيز الطلب</span></div>
           <div className="line"><span>رسوم الخدمة</span><span>{feeNow != null ? sar(feeNow) : <span className="muted">{num(settings.fee_percent)}٪ من القيمة</span>}</span></div>
-          <div className="line"><span>الشحن{carrier ? ` (${CARRIERS[carrier].name})` : ''}</span><span>{shipCost != null ? sar(shipCost) : <span className="muted">{carrier === 'dhl' ? 'بعد تجهيز الطلب' : 'اختر الشركة'}</span>}</span></div>
+          <div className="line"><span>الشحن{carrier ? ` (${CARRIERS[carrier].name})` : ''}</span><span>{shipCost != null ? shipText(shipCost) : <span className="muted">{carrier === 'dhl' ? 'بعد تجهيز الطلب' : 'اختر الشركة'}</span>}</span></div>
           {deliveryText(settings) && (
             <div className="line" style={{ flexDirection: 'column', gap: 2 }}><span>موعد إيصال الطلبات</span><span className="strong">{deliveryText(settings)}</span></div>
           )}

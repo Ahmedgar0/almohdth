@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import { orderTotals } from '../../lib/fees'
-import { sar, dateTime, CARRIERS } from '../../lib/format'
+import { sar, dateTime, CARRIERS, shipText } from '../../lib/format'
 import { Badge, Loading } from '../../components/ui'
 import CustomerLogin from '../../components/CustomerLogin'
 
@@ -95,7 +95,7 @@ function OrderCard({ o }) {
           <div className="sum" style={{ maxWidth: 340, marginInlineStart: 'auto', width: '100%' }}>
             <div><span>قيمة الكتب</span><span className="num">{sar(t.books)}</span></div>
             <div><span>رسوم الخدمة</span><span className="num">{sar(t.fee)}</span></div>
-            <div><span>الشحن</span><span className="num">{t.shippingKnown ? sar(t.shipping) : '—'}</span></div>
+            <div><span>الشحن</span><span className="num">{t.shippingKnown ? shipText(t.shipping) : '—'}</span></div>
             <div className="total"><span>المبلغ الكامل</span><span className="num">{sar(t.total)}</span></div>
           </div>
         )}

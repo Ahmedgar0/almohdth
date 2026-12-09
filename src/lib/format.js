@@ -35,6 +35,9 @@ export const FEE_MODES = {
 const nf = new Intl.NumberFormat('ar-SA-u-nu-latn', { maximumFractionDigits: 2 })
 export const num = (n) => nf.format(Number(n) || 0)
 export const sar = (n) => `${num(n)} ر.س`
+// تكلفة الشحن للعرض: صفر يعني أنها مشمولة في رسوم الخدمة
+export const shipText = (n) => (Number(n) === 0 ? 'مشمول في رسوم الخدمة' : sar(n))
+export const shippingIncluded = (s) => Number(s?.ship_redbox) === 0 && Number(s?.ship_smsa) === 0
 
 export function dateTime(iso) {
   try {

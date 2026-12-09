@@ -133,7 +133,7 @@ export default function Settings({ settings, onSaved }) {
               <label className="field"><span className="label">ريدبوكس (ر.س)</span><input {...n('ship_redbox')} /></label>
               <label className="field"><span className="label">سمسا (ر.س)</span><input {...n('ship_smsa')} /></label>
             </div>
-            <p className="muted small">DHL للطلبات الدولية فقط، وتكلفتها تُدخل لكل طلب بعد التسعير.</p>
+            <p className="muted small">اكتب 0 في الحقلين إن كان التوصيل داخل السعودية مشمولاً في رسوم الخدمة، فيظهر للعميل «مشمول في رسوم الخدمة». DHL للطلبات الدولية فقط، وتكلفتها تُدخل لكل طلب بعد التسعير.</p>
             <label className="field" style={{ maxWidth: 240 }}>
               <span className="label">مهلة الدفع (ساعات)</span>
               <input {...n('payment_hours')} inputMode="numeric" />

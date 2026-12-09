@@ -30,14 +30,15 @@ export function orderTotals(order, overrides = {}) {
 
 export function feeDescription(s, bookCount) {
   if (!s) return ''
-  if (s.fee_mode === 'fixed') return `${sar(s.fee_fixed)} لكل طلب، مهما كان عدد الكتب`
+  const incl = Number(s.ship_redbox) === 0 && Number(s.ship_smsa) === 0 ? '، شاملة التوصيل داخل السعودية' : ''
+  if (s.fee_mode === 'fixed') return `${sar(s.fee_fixed)} لكل طلب مهما كان عدد الكتب${incl}`
   if (s.fee_mode === 'per_book') {
     const base = `${sar(s.fee_per_book)} لكل كتاب`
-    return bookCount > 0 ? `${base}، أي ${sar(bookCount * s.fee_per_book)} لطلبك` : base
+    return (bookCount > 0 ? `${base}، أي ${sar(bookCount * s.fee_per_book)} لطلبك` : base) + incl
   }
   if (s.fee_mode === 'percent') {
     const min = Number(s.fee_min) > 0 ? `، بحد أدنى ${sar(s.fee_min)}` : ''
-    return `${num(s.fee_percent)}٪ من قيمة الكتب${min}`
+    return `${num(s.fee_percent)}٪ من قيمة الكتب${min}${incl}`
   }
   return ''
 }

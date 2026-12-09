@@ -1,5 +1,5 @@
 import { orderTotals } from './fees'
-import { num, sar, CARRIERS } from './format'
+import { num, sar, CARRIERS, shipText } from './format'
 import { countryName } from './countries'
 
 export const waLink = (o, text) =>
@@ -116,7 +116,7 @@ export function messageVars(o, s) {
     '{الكتب_غير_المتوفرة}': no.map((i) => `• ${i.title}`).join('\n'),
     '{قيمة_الكتب}': sar(t.books),
     '{رسوم_الخدمة}': sar(t.fee),
-    '{الشحن}': t.shippingKnown ? sar(t.shipping) : '',
+    '{الشحن}': t.shippingKnown ? shipText(t.shipping) : '',
     '{شركة_الشحن}': CARRIERS[o.shipping_carrier]?.name || '',
     '{المبلغ_الكامل}': sar(t.total),
     '{رابط_الدفع}': o.payment_link || '',
