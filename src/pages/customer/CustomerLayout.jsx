@@ -1,6 +1,9 @@
 import { setCustomer } from '../../lib/api'
 import { fmtDate, deliveryText, serviceState } from '../../lib/format'
 import logo from '../../assets/logo.png'
+import partnerLogo from '../../assets/partner-alizz.svg'
+
+const PARTNER = 'مكتبة العز'
 
 const HERO = {
   order: {
@@ -19,7 +22,11 @@ export default function CustomerLayout({ route, settings, customer, children }) 
     <>
       <header className="c-header">
         <div className="c-header-in">
-          <a href="#order" aria-label={settings.store_name}><img className="logo" src={logo} alt={settings.store_name} /></a>
+          <a href="#order" className="lockup" aria-label={`${settings.store_name} بالشراكة مع ${PARTNER}`}>
+            <img className="logo" src={logo} alt={settings.store_name} />
+            <span className="lockup-sep" aria-hidden="true" />
+            <img className="logo partner" src={partnerLogo} alt={PARTNER} />
+          </a>
           <nav className="c-nav">
             <a href="#order" className={route === 'order' ? 'on' : ''}>طلب جديد</a>
             <a href="#orders" className={route === 'orders' ? 'on' : ''}>طلباتي</a>
@@ -33,7 +40,7 @@ export default function CustomerLayout({ route, settings, customer, children }) 
           <p>{h.text}</p>
           {route === 'order' && (
             <div className="row" style={{ marginTop: 18, gap: 8 }}>
-              <span className="meta" style={{ marginTop: 0 }}>خدمة {settings.store_name} في {settings.event_name}</span>
+              <span className="meta" style={{ marginTop: 0 }}>خدمة {settings.store_name} و{PARTNER} في {settings.event_name}</span>
               {settings.service_ends_at && serviceState(settings) === 'open' && <span className="meta" style={{ marginTop: 0 }}>آخر موعد للطلب {fmtDate(settings.service_ends_at, true)}</span>}
               {deliveryText(settings) && <span className="meta" style={{ marginTop: 0 }}>تصل الطلبات {deliveryText(settings)}</span>}
             </div>

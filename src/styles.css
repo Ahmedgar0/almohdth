@@ -437,3 +437,19 @@ textarea.input { min-height: 90px; resize: vertical; }
 .pickbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--surface); }
 .pickbar input[type=checkbox], .orow input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--brand); }
 .orow.picked, .orow.picked:hover { background: var(--brand-wash); }
+
+/* شعار دار المحدث مع شعار الشريك */
+.lockup { display: flex; align-items: center; gap: 14px; text-decoration: none; min-width: 0; }
+.lockup-sep { width: 1px; height: 36px; background: var(--line-2); flex: none; }
+.logo.partner { height: 58px; margin-block: -4px; }
+.c-nav a, .c-nav .btn { white-space: nowrap; }
+@media (max-width: 560px) {
+  .c-header-in { padding: 10px 14px; gap: 8px; }
+  .lockup { gap: 8px; }
+  .c-header-in .logo { height: 32px; }
+  .lockup-sep { height: 24px; }
+  .c-header-in .logo.partner { height: 40px; margin-block: -3px; }
+  .c-nav { gap: 2px; }
+  .c-nav a { padding: 6px 9px; font-size: 0.85rem; }
+}
+@media (max-width: 360px) { .c-header-in .logo { height: 27px; } .c-header-in .logo.partner { height: 34px; } }
